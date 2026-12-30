@@ -13,6 +13,6 @@ English | [简体中文](README-CN.md)
 ## Test
 
 ```bash
-wang test libraries/wang-spatial/tests/*.test.wang
-wang test --native libraries/wang-spatial/tests/*.test.wang
+CWANG=0 wang test tests/*.test.wang
+CWANG=0 wang test --native tests/*.test.wang
 ```

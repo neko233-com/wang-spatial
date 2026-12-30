@@ -1,29 +1,42 @@
-import "../src/lib.wang" as sp;
+import "../src/Spatial.wang" as Spatial;
 
 @Test
 fn aabb_intersection_contains_union(){
-    let a = sp.Box(0.0, 0.0, 10.0, 10.0);
-    let b = sp.Box(5.0, 5.0, 15.0, 15.0);
-    let c = sp.Box(20.0, 20.0, 30.0, 30.0);
-    Assert(sp.Intersects(a, b));
-    Assert(!sp.Intersects(a, c));
-    Assert(sp.ContainsPoint(a, 10.0, 5.0));
-    Assert(!sp.ContainsPoint(a, 10.1, 5.0));
-    let u = sp.Union(a, b);
-    AssertEq(sp.Width(u), 15.0);
-    AssertEq(sp.Height(u), 15.0);
-    AssertEq(sp.CenterX(a), 5.0);
+    const a = Spatial.Box(0.0, 0.0, 10.0, 10.0);
+    const b = Spatial.Box(5.0, 5.0, 15.0, 15.0);
+    const c = Spatial.Box(20.0, 20.0, 30.0, 30.0);
+    Assert(Spatial.Intersects(a, b));
+    Assert(!Spatial.Intersects(a, c));
+    Assert(Spatial.ContainsPoint(a, 10.0, 5.0));
+    Assert(!Spatial.ContainsPoint(a, 10.1, 5.0));
+    const u = Spatial.Union(a, b);
+    AssertEq(Spatial.Width(u), 15.0);
+    AssertEq(Spatial.Height(u), 15.0);
+    AssertEq(Spatial.CenterX(a), 5.0);
 }
 
 @Test
 fn circle_and_ray_queries(){
-    let c = sp.CircleNew(0.0, 0.0, 5.0);
-    Assert(sp.PointCircle(c, 3.0, 4.0));
-    Assert(!sp.PointCircle(c, 6.0, 0.0));
-    Assert(sp.CircleIntersects(c, sp.CircleNew(8.0, 0.0, 4.0)));
-    Assert(sp.CircleAABB(c, sp.Box(4.0, -1.0, 10.0, 1.0)));
-    let box = sp.Box(5.0, -1.0, 8.0, 1.0);
-    AssertEq(sp.RayAABB(0.0, 0.0, 1.0, 0.0, box), 5.0);
-    AssertEq(sp.RayAABB(0.0, 5.0, 1.0, 0.0, box), -1.0);
-    AssertEq(sp.RayAABB(6.0, 0.0, 1.0, 0.0, box), 0.0);
+    const c = Spatial.CircleNew(0.0, 0.0, 5.0);
+    Assert(Spatial.PointCircle(c, 3.0, 4.0));
+    Assert(!Spatial.PointCircle(c, 6.0, 0.0));
+    Assert(Spatial.CircleIntersects(c, Spatial.CircleNew(8.0, 0.0, 4.0)));
+    Assert(Spatial.CircleAABB(c, Spatial.Box(4.0, -1.0, 10.0, 1.0)));
+    const box = Spatial.Box(5.0, -1.0, 8.0, 1.0);
+    AssertEq(Spatial.RayAABB(0.0, 0.0, 1.0, 0.0, box), 5.0);
+    AssertEq(Spatial.RayAABB(0.0, 5.0, 1.0, 0.0, box), -1.0);
+    AssertEq(Spatial.RayAABB(6.0, 0.0, 1.0, 0.0, box), 0.0);
+}
+
+@Test
+fn ray_slabs_have_no_artificial_distance_limit(){
+    const horizontal = Spatial.Box(2000000000.0, -1.0, 2000000002.0, 1.0);
+    AssertEq(Spatial.RayAABB(0.0, 0.0, 1.0, 0.0, horizontal), 2000000000.0);
+    AssertEq(Spatial.RayAABB(0.0, 0.0, -1.0, 0.0, horizontal), -1.0);
+    const vertical = Spatial.Box(-1.0, 3000000000.0, 1.0, 3000000001.0);
+    AssertEq(Spatial.RayAABB(0.0, 0.0, 0.0, 1.0, vertical), 3000000000.0);
+    AssertEq(Spatial.RayAABB(0.0, 0.0, 1.0, 1.0, vertical), -1.0);
+    AssertEq(Spatial.RayAABB(0.0, 3000000000.0, 0.0, 0.0, vertical), 0.0);
+    AssertEq(Spatial.RayAABB(2.0, 3000000000.0, 0.0, 0.0, vertical), -1.0);
+    AssertEq(Spatial.RayAABB(0.0,0.0,1.0,1.0,Spatial.Box(2.0,2.0,1.0,1.0)), -1.0);
 }
